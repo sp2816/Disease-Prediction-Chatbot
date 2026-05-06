@@ -20,6 +20,7 @@ app.use("/api/profile", require("./routes/profile"));
 
 app.use("/admin", require("./routes/admin"));
 app.use("/doctor", require("./routes/doctor"));
+app.use("/owner", require("./routes/owner"));
 
 const PORT = 5000;
 

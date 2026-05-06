@@ -15,6 +15,7 @@ router.post("/login", (req, res) => {
     SELECT
       da.id AS account_id,
       da.password,
+      da.is_active,
       d.id AS doctor_id,
       d.name,
       d.hospital,
@@ -35,6 +36,10 @@ router.post("/login", (req, res) => {
 
     if (results.length === 0) {
       return res.json({ success: false, message: "Doctor account not found" });
+    }
+
+    if (Number(results[0].is_active) === 0) {
+      return res.json({ success: false, message: "Doctor account deactivated" });
     }
 
     const storedPassword = results[0].password || "";

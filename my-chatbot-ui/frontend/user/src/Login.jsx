@@ -44,7 +44,8 @@ function Login() {
   };
 
   return (
-    <div className="login-container">
+    <div className="login-page">
+      <div className="login-container">
       <h1>Login to Disease Assistant</h1>
 
       {error && <div className="auth-message error">{error}</div>}
@@ -86,6 +87,7 @@ function Login() {
         </p>
 
       </form>
+      </div>
     </div>
   );
 }

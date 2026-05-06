@@ -29,6 +29,7 @@ const queries = [
     doctor_id INT NOT NULL,
     email VARCHAR(200) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
   )`,
@@ -55,7 +56,19 @@ const queries = [
     name VARCHAR(100) NOT NULL,
     email VARCHAR(200) NOT NULL UNIQUE,
     password VARCHAR(200) NOT NULL,
+    region VARCHAR(120) DEFAULT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )`,
+
+  `CREATE TABLE IF NOT EXISTS owner_accounts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(200) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
 
   `CREATE TABLE IF NOT EXISTS chat_sessions (
@@ -157,6 +170,35 @@ async function ensureChatMessagesSessionColumn() {
   }
 }
 
+async function ensureAccountStatusColumns() {
+  try {
+    const adminRegionRows = await runSelectQuery("SHOW COLUMNS FROM admins LIKE 'region'");
+    if (adminRegionRows.length === 0) {
+      await runQuery("ALTER TABLE admins ADD COLUMN region VARCHAR(120) DEFAULT NULL AFTER password");
+    }
+
+    const adminActiveRows = await runSelectQuery("SHOW COLUMNS FROM admins LIKE 'is_active'");
+    if (adminActiveRows.length === 0) {
+      await runQuery("ALTER TABLE admins ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER region");
+    }
+
+    const doctorAccountActiveRows = await runSelectQuery(
+      "SHOW COLUMNS FROM doctor_accounts LIKE 'is_active'"
+    );
+    if (doctorAccountActiveRows.length === 0) {
+      await runQuery(
+        "ALTER TABLE doctor_accounts ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER password"
+      );
+    }
+  } catch (error) {
+    if (error.code === "ER_DUP_FIELDNAME") {
+      return;
+    }
+
+    console.warn("Account status column setup warning:", error.message);
+  }
+}
+
 async function initializeDatabase() {
   try {
     for (const sql of queries) {
@@ -165,6 +207,7 @@ async function initializeDatabase() {
 
     await ensureUsersConstraints();
     await ensureChatMessagesSessionColumn();
+    await ensureAccountStatusColumns();
     console.log("Database initialization complete");
   } catch (error) {
     console.error("Database initialization failed:", error.message);

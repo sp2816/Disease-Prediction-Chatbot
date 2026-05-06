@@ -1,3 +1,27 @@
+# Disease Prediction Chatbot - Panels Setup
+
+## Owner Panel (new)
+
+1. Create owner table and seed owner accounts by running SQL in `backend/sql/owner_panel.sql`.
+2. Replace sample owner emails and bcrypt hashes in that SQL file with real values for you and your friend.
+3. Start backend:
+
+```bash
+cd backend
+node server.js
+```
+
+4. Start owner frontend:
+
+```bash
+cd frontend/owner
+npm install
+npm start
+```
+
+Owner login API: `POST http://localhost:5000/owner/login`
+Owner dashboard API: `GET http://localhost:5000/owner/overview` (Bearer token required)
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

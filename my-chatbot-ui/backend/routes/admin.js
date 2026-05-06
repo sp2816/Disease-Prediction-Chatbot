@@ -27,6 +27,10 @@ router.post("/login", async (req, res) => {
         return res.json({ success: false, message: "Admin not found" });
       }
 
+      if (Number(results[0].is_active) === 0) {
+        return res.json({ success: false, message: "Admin account deactivated" });
+      }
+
       const match = await bcrypt.compare(password, results[0].password);
 
       if (!match) {
